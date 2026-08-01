@@ -1,12 +1,25 @@
-# Creating ssh tunnel
+================================================================
+ ORACLE -> AURORA POSTGRESQL MIGRATION RUNBOOK
+================================================================
+Placeholders to replace with your own values:
+  <aurora-cluster-endpoint>  Aurora cluster writer endpoint
+  <bastion-public-ip>        Public IP of the EC2 bastion host
+
+
+----------------------------------------------------------------
+1. SSH TUNNEL TO AURORA (via bastion)
+----------------------------------------------------------------
+
+# Open local tunnel: localhost:5433 -> Aurora cluster :5432
 ssh -i key-pair-for-project.pem -f -N -L 5433:<aurora-cluster-endpoint>.ap-southeast-1.rds.amazonaws.com:5432 ec2-user@<bastion-public-ip>
 
-# verify ssh tunnel
+# Verify the tunnel
 psql -h localhost -p 5433 -U postgres -d demodb
 
 
-################################################
-
+----------------------------------------------------------------
+2. DEPLOY CONVERTED SCHEMA + CODE TO AURORA
+----------------------------------------------------------------
 
 # Apply schema (tables, sequences, views, indexes)
 psql -h localhost -p 5433 -U postgres -d demodb -f 1.schema-for-postgresql.sql
@@ -14,38 +27,36 @@ psql -h localhost -p 5433 -U postgres -d demodb -f 1.schema-for-postgresql.sql
 # Apply functions, procedures, triggers
 psql -h localhost -p 5433 -U postgres -d demodb -f 2.code-for-postgresql.sql
 
-# Enable dblink for autonomous transaction
+# Enable dblink, required for the autonomous-transaction workaround
 psql -h localhost -p 5433 -U postgres -d demodb -c "CREATE EXTENSION IF NOT EXISTS dblink;"
 
-# Verify Aurora Setup
 
--- Connect to Aurora
+----------------------------------------------------------------
+3. VERIFY AURORA SETUP
+----------------------------------------------------------------
+
 psql -h localhost -p 5433 -U postgres -d demodb
 
--- Check tables
-\dt demo_hr.*
+\dt demo_hr.*      -- check tables
+\df demo_hr.*      -- check functions
+\dp demo_hr.*      -- check procedures
 
--- Check functions
-\df demo_hr.*
 
--- Check procedures
-\dp demo_hr.*
+----------------------------------------------------------------
+4. PREPARE ORACLE SOURCE FOR CDC
+----------------------------------------------------------------
 
-################################################
-
---Enable archivelog for CDC
--- Connect as SYSDBA
+# Connect as SYSDBA
 sqlplus sys as sysdba
 
--- Check status
+-- Check ARCHIVELOG status
 SELECT log_mode FROM v$database;
 
--- If not in ARCHIVELOG mode, enable:
+-- If not in ARCHIVELOG mode, enable it:
 SHUTDOWN IMMEDIATE;
 STARTUP MOUNT;
 ALTER DATABASE ARCHIVELOG;
 ALTER DATABASE OPEN;
-
 
 -- Enable minimal supplemental logging
 ALTER DATABASE ADD SUPPLEMENTAL LOG DATA;
@@ -53,28 +64,10 @@ ALTER DATABASE ADD SUPPLEMENTAL LOG DATA;
 -- Enable primary key supplemental logging (required for DMS)
 ALTER DATABASE ADD SUPPLEMENTAL LOG DATA (PRIMARY KEY) COLUMNS;
 
-
+-- Switch to the PDB
 ALTER SESSION SET CONTAINER = xepdb1;
 
-################################################
-
--- Create a dedicated DMS user in the PDB (Oracle)
-CREATE USER dms_user IDENTIFIED BY "dms_user";
-GRANT CREATE SESSION TO dms_user;
-GRANT SELECT ANY TABLE TO dms_user;
-GRANT SELECT ANY TRANSACTION TO dms_user;
-GRANT SELECT ANY DICTIONARY TO dms_user;
-GRANT LOGMINING TO dms_user;
-
--- For CDC, grant additional permissions
-GRANT EXECUTE ON DBMS_LOGMNR TO dms_user;
-GRANT EXECUTE ON DBMS_LOGMNR_D TO dms_user;
-
-
--- Check existing directories
-SELECT * FROM all_directories;
-
-Failure 3: oracle-validate-supplemental-logging-for-pk
+-- Enable primary key supplemental logging per table (demo_hr schema)
 ALTER TABLE demo_hr.employees ADD SUPPLEMENTAL LOG DATA (PRIMARY KEY) COLUMNS;
 ALTER TABLE demo_hr.departments ADD SUPPLEMENTAL LOG DATA (PRIMARY KEY) COLUMNS;
 ALTER TABLE demo_hr.jobs ADD SUPPLEMENTAL LOG DATA (PRIMARY KEY) COLUMNS;
@@ -90,124 +83,112 @@ ALTER TABLE demo_hr.price_history ADD SUPPLEMENTAL LOG DATA (PRIMARY KEY) COLUMN
 ALTER TABLE demo_hr.review_history ADD SUPPLEMENTAL LOG DATA (PRIMARY KEY) COLUMNS;
 
 
-Failure 4: oracle-prerequisites-privileges-of-binary-reader-non-asm
+----------------------------------------------------------------
+5. ORACLE DMS USER (PDB-level)
+----------------------------------------------------------------
+
+-- Create a dedicated DMS user in the PDB
+CREATE USER dms_user IDENTIFIED BY "dms_user";
+GRANT CREATE SESSION TO dms_user;
+GRANT SELECT ANY TABLE TO dms_user;
+GRANT SELECT ANY TRANSACTION TO dms_user;
+GRANT SELECT ANY DICTIONARY TO dms_user;
+GRANT LOGMINING TO dms_user;
+
+-- For CDC, grant additional LogMiner execute permissions
+GRANT EXECUTE ON DBMS_LOGMNR TO dms_user;
+GRANT EXECUTE ON DBMS_LOGMNR_D TO dms_user;
+
+-- Check existing directories
+SELECT * FROM all_directories;
+
+-- Required for Binary Reader (non-ASM) prerequisites
 GRANT SELECT ON SYS.DBA_DIRECTORIES TO dms_user;
 GRANT SELECT ON SYS.V_$TRANSPORTABLE_PLATFORM TO dms_user;
-
--- Grant SYSDBA privilege (required for Binary Reader)
 GRANT SYSDBA TO dms_user;
 
-
-##### If DMS CDC fails later, you can create directories:
--- Find redo log paths (run these commands)
+-- If DMS CDC fails to locate redo/archive logs, create explicit directories:
 SELECT member FROM v$logfile WHERE ROWNUM <= 1;
 SELECT name FROM v$archived_log WHERE ROWNUM <= 1;
 
--- Create directories (use the paths you find)
 CREATE OR REPLACE DIRECTORY ONLINELOG_DIR AS 'C:\app\oracle\oradata\XE\XEPDB1';
 CREATE OR REPLACE DIRECTORY ARCHIVELOG_DIR AS 'C:\app\oracle\fast_recovery_area\XE\archivelog';
 
--- Grant access to dms_user
 GRANT READ ON DIRECTORY ONLINELOG_DIR TO dms_user;
 GRANT READ ON DIRECTORY ARCHIVELOG_DIR TO dms_user;
-######
 
-
-### Verify login to dms_user
+-- Verify login
 sqlplus dms_user/dms_user@//localhost:1521/XEPDB1
 
 
-################################################
+----------------------------------------------------------------
+6. AURORA DMS USER
+----------------------------------------------------------------
 
-
-####### Create a dedicated user for DMS in Aurora
 CREATE USER dms_user WITH PASSWORD 'dms_user';
 
--- Grant necessary permissions
+-- Base permissions
 GRANT CONNECT ON DATABASE postgres TO dms_user;
 GRANT USAGE ON SCHEMA demo_hr TO dms_user;
-GRANT CONNECT ON DATABASE postgres TO dms_user;
 GRANT USAGE ON SCHEMA public TO dms_user;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO dms_user;
 GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO dms_user;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO dms_user;
 GRANT EXECUTE ON ALL PROCEDURES IN SCHEMA public TO dms_user;
 
--- Grant schema creation and data modification permissions
+-- Schema creation and data modification permissions
 GRANT CREATE ON SCHEMA public TO dms_user;
 GRANT INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO dms_user;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO dms_user;
 
--- For future tables
+-- Default privileges for future tables/sequences/functions
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dms_user;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE ON SEQUENCES TO dms_user;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO dms_user;
 
-
-Failure 1: postgres-check-target-privileges
+-- Full ownership/read-write on the target schema
 ALTER SCHEMA demo_hr OWNER TO dms_user;
-
 GRANT ALL PRIVILEGES ON DATABASE postgres TO dms_user;
 GRANT ALL PRIVILEGES ON SCHEMA demo_hr TO dms_user;
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA demo_hr TO dms_user;
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA demo_hr TO dms_user;
 GRANT ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA demo_hr TO dms_user;
 GRANT ALL PRIVILEGES ON ALL PROCEDURES IN SCHEMA demo_hr TO dms_user;
-
--- Grant pg_read_all_data for full read access
 GRANT pg_read_all_data TO dms_user;
-
--- Grant pg_write_all_data for full write access (if needed)
 GRANT pg_write_all_data TO dms_user;
 
-################################################
 
+----------------------------------------------------------------
+7. TROUBLESHOOTING: DMS BINARY READER / LOGMINER PERMISSIONS
+----------------------------------------------------------------
 
+Symptom: DMS pre-assessment / CDC task fails with:
+  ORA-01031: insufficient privileges
+  DMS_USER still lacks required permissions for Binary Reader CDC
+  to read tables with data.
 
-### On my local machine, establish a reverse tunnel:
+--- 7a. Reverse SSH tunnel (bastion -> local Oracle listener) ---
+
 ssh -R 1521:localhost:1521 -i key-pair-for-project.pem ec2-user@<bastion-public-ip> -f -N
 ssh -R 0.0.0.0:1521:localhost:1521 -i key-pair-for-project.pem ec2-user@<bastion-public-ip> -f -N
 
-# check if port 1521 is listening on bastion
+# Check if port 1521 is listening on the bastion
 ssh -i key-pair-for-project.pem ec2-user@<bastion-public-ip> "netstat -tlnp | grep 1521"
 
-
-
-#### Enable GatewayPorts in Bastion host
-
-## Checking
+# Enable GatewayPorts on the bastion so the forwarded port is reachable externally
 sudo cat /etc/ssh/sshd_config | grep GatewayPorts
-
-## Enable GatewayPorts
-sudo vi /etc/ssh/sshd_config
-GatewayPorts yes
+sudo vi /etc/ssh/sshd_config        # set: GatewayPorts yes
 sudo systemctl restart sshd
 
-## searching pid for ssh
+# Find and kill a stale reverse-tunnel session if a new one needs to replace it
 ps aux | grep ssh
-     2045       1    2045      13740  ?         197610 13:35:20 /usr/bin/ssh
-     2003       1    2003      18512  ?         197610 13:07:56 /usr/bin/ssh
-     2016       1    2016      15212  ?         197610 13:27:01 /usr/bin/ssh
+kill -9 <pid>
 
-## Killing ssh session
-kill -9 2045 2003 2016
+--- 7b. Fix: use a common user (CDB + PDB) instead of a PDB-local user ---
 
-
-
-#############################################################
-
-
-ORA-01031: insufficient privileges
-DMS_USER still lacks required permissions for Binary Reader CDC to read tables with data.
-
-
-
-Step 2: Create a Common User (Prefix with C##)
-sql
--- Create common user at CDB level
+-- Step 1: Create a common user at CDB level (prefix required: C##)
 CREATE USER C##DMS_USER IDENTIFIED BY dms_user;
 
--- Grant necessary privileges at CDB level
 GRANT CREATE SESSION TO C##DMS_USER;
 GRANT SELECT ANY DICTIONARY TO C##DMS_USER;
 GRANT SELECT ANY TABLE TO C##DMS_USER;
@@ -216,7 +197,6 @@ GRANT LOGMINING TO C##DMS_USER;
 GRANT CREATE ANY DIRECTORY TO C##DMS_USER;
 GRANT SYSDBA TO C##DMS_USER;
 
--- Grant V$ view permissions
 GRANT SELECT ON SYS.V_$DATABASE TO C##DMS_USER;
 GRANT SELECT ON SYS.V_$ARCHIVED_LOG TO C##DMS_USER;
 GRANT SELECT ON SYS.V_$LOG TO C##DMS_USER;
@@ -230,15 +210,12 @@ GRANT SELECT ON SYS.V_$TIMEZONE_NAMES TO C##DMS_USER;
 GRANT SELECT ON SYS.V_$TRANSACTION TO C##DMS_USER;
 GRANT SELECT ON SYS.V_$CONTAINERS TO C##DMS_USER;
 
--- Grant LogMiner permissions
 GRANT EXECUTE ON SYS.DBMS_LOGMNR TO C##DMS_USER;
 GRANT EXECUTE ON SYS.DBMS_LOGMNR_D TO C##DMS_USER;
-Step 3: Grant Permissions in the PDB (XEPDB1)
-sql
--- Switch to PDB
+
+-- Step 2: Repeat the same grants inside the PDB
 ALTER SESSION SET CONTAINER = XEPDB1;
 
--- Grant necessary privileges in PDB
 GRANT CREATE SESSION TO C##DMS_USER;
 GRANT SELECT ANY DICTIONARY TO C##DMS_USER;
 GRANT SELECT ANY TABLE TO C##DMS_USER;
@@ -247,7 +224,6 @@ GRANT LOGMINING TO C##DMS_USER;
 GRANT CREATE ANY DIRECTORY TO C##DMS_USER;
 GRANT SYSDBA TO C##DMS_USER;
 
--- Grant V$ view permissions
 GRANT SELECT ON SYS.V_$DATABASE TO C##DMS_USER;
 GRANT SELECT ON SYS.V_$ARCHIVED_LOG TO C##DMS_USER;
 GRANT SELECT ON SYS.V_$LOG TO C##DMS_USER;
@@ -261,21 +237,16 @@ GRANT SELECT ON SYS.V_$TIMEZONE_NAMES TO C##DMS_USER;
 GRANT SELECT ON SYS.V_$TRANSACTION TO C##DMS_USER;
 GRANT SELECT ON SYS.V_$CONTAINERS TO C##DMS_USER;
 
--- Grant LogMiner permissions
 GRANT EXECUTE ON SYS.DBMS_LOGMNR TO C##DMS_USER;
 GRANT EXECUTE ON SYS.DBMS_LOGMNR_D TO C##DMS_USER;
 
-
-
-grant SELECT ON SYS.DBA_DIRECTORIES TO C##DMS_USER;
-
+GRANT SELECT ON SYS.DBA_DIRECTORIES TO C##DMS_USER;
 GRANT EXECUTE ON SYS.DBMS_FILE_GROUP TO C##DMS_USER;
 
-#############################################################
 
-
-
-
+----------------------------------------------------------------
+8. RESET DATA (re-run full-load + CDC tests from a clean state)
+----------------------------------------------------------------
 
 TRUNCATE TABLE
     demo_hr.job_history,
