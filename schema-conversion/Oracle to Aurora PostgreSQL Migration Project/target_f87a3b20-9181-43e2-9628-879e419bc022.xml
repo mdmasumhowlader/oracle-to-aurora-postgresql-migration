@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tree>
+    <complex-attributes>
+        <type name="metadata">
+            <attr name="vendor-engine"></attr>
+        </type>
+        <type name="view">
+            <attr name="sql"></attr>
+        </type>
+        <type name="user-defined-type">
+            <attr name="sql"></attr>
+        </type>
+        <type name="table-valued-function">
+            <attr name="sql"></attr>
+        </type>
+        <type name="assembly-file">
+            <attr name="content"></attr>
+        </type>
+        <type name="database-trigger">
+            <attr name="sql"></attr>
+        </type>
+        <type name="inline-function">
+            <attr name="sql"></attr>
+        </type>
+        <type name="aggregate-function">
+            <attr name="sql"></attr>
+        </type>
+        <type name="scalar-function">
+            <attr name="sql"></attr>
+        </type>
+        <type name="server-trigger">
+            <attr name="sql"></attr>
+        </type>
+        <type name="trigger">
+            <attr name="sql"></attr>
+        </type>
+        <type name="procedure">
+            <attr name="sql"></attr>
+        </type>
+    </complex-attributes>
+    <metadata _I_D="9286b7b6-1cf6-4f15-b352-01d9f3c20240" vendor="MSSQL" name="&lt;MSSQL (virtual)&gt;" metaStorageUuid="f87a3b20-9181-43e2-9628-879e419bc022" synthetic="true" treat-case-sensitive="NO"/>
+</tree>

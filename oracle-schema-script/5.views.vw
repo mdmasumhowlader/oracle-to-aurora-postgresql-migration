@@ -1,0 +1,49 @@
+CREATE OR REPLACE FORCE VIEW EMP_DETAILS_VIEW
+(
+    EMPLOYEE_ID,
+    JOB_ID,
+    MANAGER_ID,
+    DEPARTMENT_ID,
+    LOCATION_ID,
+    COUNTRY_ID,
+    FIRST_NAME,
+    LAST_NAME,
+    SALARY,
+    COMMISSION_PCT,
+    DEPARTMENT_NAME,
+    JOB_TITLE,
+    CITY,
+    STATE_PROVINCE,
+    COUNTRY_NAME,
+    REGION_NAME
+)
+BEQUEATH DEFINER
+AS
+    SELECT E.EMPLOYEE_ID,
+           E.JOB_ID,
+           E.MANAGER_ID,
+           E.DEPARTMENT_ID,
+           D.LOCATION_ID,
+           L.COUNTRY_ID,
+           E.FIRST_NAME,
+           E.LAST_NAME,
+           E.SALARY,
+           E.COMMISSION_PCT,
+           D.DEPARTMENT_NAME,
+           J.JOB_TITLE,
+           L.CITY,
+           L.STATE_PROVINCE,
+           C.COUNTRY_NAME,
+           R.REGION_NAME
+      FROM EMPLOYEES    E,
+           DEPARTMENTS  D,
+           JOBS         J,
+           LOCATIONS    L,
+           COUNTRIES    C,
+           REGIONS      R
+     WHERE     E.DEPARTMENT_ID = D.DEPARTMENT_ID
+           AND D.LOCATION_ID = L.LOCATION_ID
+           AND L.COUNTRY_ID = C.COUNTRY_ID
+           AND C.REGION_ID = R.REGION_ID
+           AND J.JOB_ID = E.JOB_ID
+WITH READ ONLY;

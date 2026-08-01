@@ -1,0 +1,1 @@
+{"sourceExpandModel":{"Servers.oracle-db-localhost":"EXPANDED","Servers.oracle-db-localhost.Schemas.DEMO_HR":"EXPANDED","Servers":"EXPANDED","Servers.oracle-db-localhost.Schemas":"EXPANDED"},"targetExpandModel":{"Servers.aurora-db-aws.Schemas.demo_hr":"EXPANDED","Servers.aurora-db-aws":"EXPANDED","Servers":"EXPANDED","Servers.aurora-db-aws.Schemas":"EXPANDED"}}

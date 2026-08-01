@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tree>
+    <complex-attributes>
+        <type name="cursor">
+            <attr name="sql"></attr>
+            <attr name="spec-sql"></attr>
+        </type>
+        <type name="materialized-view">
+            <attr name="sql"></attr>
+        </type>
+        <type name="view">
+            <attr name="oid-text"></attr>
+            <attr name="sql"></attr>
+        </type>
+        <type name="argument">
+            <attr name="anydata-value"></attr>
+        </type>
+        <type name="package">
+            <attr name="body-sql"></attr>
+            <attr name="spec-sql"></attr>
+            <attr name="init-sql"></attr>
+        </type>
+        <type name="function">
+            <attr name="sql"></attr>
+            <attr name="spec-sql"></attr>
+        </type>
+        <type name="column">
+            <attr name="column-expression"></attr>
+        </type>
+        <type name="trigger">
+            <attr name="description"></attr>
+            <attr name="sql"></attr>
+        </type>
+        <type name="procedure">
+            <attr name="sql"></attr>
+            <attr name="spec-sql"></attr>
+        </type>
+        <type name="type">
+            <attr name="body-sql"></attr>
+            <attr name="spec-sql"></attr>
+            <attr name="sql"></attr>
+        </type>
+        <type name="coll-type">
+            <attr name="sql"></attr>
+        </type>
+        <type name="table">
+            <attr name="data-fragments"></attr>
+            <attr name="data-fragment-cache"></attr>
+        </type>
+    </complex-attributes>
+    <metadata _I_D="1b1a8b0d-b596-41cc-8456-b2513c13b527" vendor="ORACLE" name="&lt;Oracle (virtual)&gt;" metaStorageUuid="8be34c4d-501a-4bec-a9ce-72e797239646" synthetic="true"/>
+</tree>

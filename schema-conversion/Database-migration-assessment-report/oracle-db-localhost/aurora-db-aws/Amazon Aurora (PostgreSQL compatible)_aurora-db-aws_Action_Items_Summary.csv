@@ -1,0 +1,14 @@
+Schema,Action item,Number of occurrences,Learning curve efforts,Efforts to convert an occurrence of the action item,Action item description,Recommended action
+DEMO_HR,5028,27,40.0,8.0,DMS SC can't convert unsupported data types,"DMS SC created a method stub. To replace it, convert your source code manually."
+DEMO_HR,5034,12,0.1,0.1,PostgreSQL doesn't support transaction control that is implemented in your source database,PostgreSQL supports transaction control from the top level or nested call invocations without any other intervening command. Revise your transaction control settings and try again.
+DEMO_HR,5035,14,8.0,2.0,Your code ends a transaction inside a block with exception handlers,Revise your code to move transaction control to the application side and try again.
+DEMO_HR,5075,1,0.0,0.1,PostgreSQL doesn't support the WITH READ ONLY clause for views,Revise your code to use views without the subquery restriction clause.
+DEMO_HR,5081,3,0.0,0.0,Review the converted dynamic SQL code,Review the converted code to make sure that dynamic SQL statements use the right dependencies.
+DEMO_HR,5340,3,80.0,16.0,DMS SC can't convert functions,Revise your code to use another function or create a user-defined function.
+DEMO_HR,5580,1,0.0,1.0,The exception block in the converted code is empty,Review the converted code and convert your source code manually where necessary.
+DEMO_HR,5581,1,4.0,0.1,PostgreSQL doesn't support index-organized tables,Revise your code to use a custom solution for the table type and try again.
+DEMO_HR,5584,13,0.0,0.2,Review the converted function,Review the converted code and set the time zone manually where necessary.
+DEMO_HR,5628,3,4.0,6.0,Converted code might produce different results compared to the source code,"Review the converted code to make sure that it produces the same results as the source code. Rewrite dynamic statements in your source code, then try to convert again."
+DEMO_HR,5663,1,0.5,0.5,PostgreSQL doesn't support pragmas,Review the converted code to avoid performance issues and change it where necessary.
+DEMO_HR,5984,17,0.5,0.5,Specify the precision and scale values for your source column,"To improve the conversion and use the optimized data type mapping, specify the precision and scale values for the column in your source code. Then, convert the table again."
+DEMO_HR,9996,1,40.0,40.0,Internal Converter error occurred,Please submit report to developers.

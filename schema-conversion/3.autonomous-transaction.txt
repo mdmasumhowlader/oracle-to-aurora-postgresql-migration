@@ -1,0 +1,67 @@
+Test script
+-----------
+BEGIN;
+    CALL demo_hr.inventory_pkg$log_inventory_change(101, 50, 35);
+
+    SELECT * FROM demo_hr.inventory_audit
+     WHERE product_id = 101 AND old_quantity = 50 AND new_quantity = 35
+     ORDER BY change_date DESC
+     LIMIT 1;
+ROLLBACK;
+
+-- the real test: row should STILL be there after rollback
+SELECT * FROM demo_hr.inventory_audit
+ WHERE product_id = 101 AND old_quantity = 50 AND new_quantity = 35
+ ORDER BY change_date DESC;
+
+
+Password in sql code
+--------------------
+SELECT dblink_connect(
+    'test_conn',
+    'host=localhost port=5432 dbname=' || current_database() ||
+    ' user=' || current_user || ' password='||<password>
+);
+
+CREATE EXTENSION IF NOT EXISTS dblink;
+
+Password in not in sql code
+----------------------------
+SELECT dblink_disconnect('test_conn');
+
+SELECT dblink_connect('test_conn', 'host=localhost port=5432 dbname=' || current_database() || ' user=current_user');
+
+
+C:\pgpass\pgpass.conf
+localhost:5432:*:<user>:<password>
+
+
+Step 1: Create the password file somewhere normal
+Open Notepad (or any text editor), and save a file at:
+C:\pgpass\pgpass.conf
+(Create the C:\pgpass folder first if it doesn't exist — right-click in File Explorer → New → Folder.)
+Contents — one line, exact format:
+localhost:5432:*:your_role:actual_password
+Replace your_role and actual_password with your real PostgreSQL login role and its password. Make sure there's no .txt extension sneaking in — enable "File name extensions" in File Explorer's View tab to confirm it's really pgpass.conf, not pgpass.conf.txt.
+
+Step 2: Restrict file permissions (Windows equivalent of chmod 600)
+Since NetworkService needs to read this file, and ideally nobody else should:
+Right-click C:\pgpass\pgpass.conf → Properties → Security tab
+Click Edit → Add
+Type NETWORK SERVICE → Check Names → OK
+Give it Read permission
+Remove/limit other users if you want to be strict (optional, but matches the spirit of chmod 600)
+
+Step 3: Set the PGPASSFILE environment variable (System-level, not User-level)
+Win + R → type sysdm.cpl → Enter
+Advanced tab → Environment Variables
+Under System variables (bottom half, not "User variables for ..."), click New
+Variable name: PGPASSFILE
+Variable value: C:\pgpass\pgpass.conf
+OK your way out of all the dialogs
+
+Step 4: Restart the PostgreSQL service so it picks up the new variable
+Back in services.msc:
+Find postgresql-x64-17 (matches your version 17 install)
+Right-click → Restart
+

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tree>
+    <complex-attributes>
+        <type name="materialized-view">
+            <attr name="sql"></attr>
+        </type>
+        <type name="metadata">
+            <attr name="vendor-engine"></attr>
+        </type>
+        <type name="view">
+            <attr name="sql"></attr>
+        </type>
+        <type name="function">
+            <attr name="sql"></attr>
+        </type>
+        <type name="constraint">
+            <attr name="check-clause"></attr>
+        </type>
+        <type name="procedure">
+            <attr name="sql"></attr>
+        </type>
+    </complex-attributes>
+    <metadata _I_D="2ae86632-eecf-42ff-ba21-2e2622c2a3c4" vendor="REDSHIFT" name="&lt;Redshift + Glue (virtual)&gt;" metaStorageUuid="09067551-30f0-4356-b739-4943f0f25e9e" synthetic="true" vendor-related="GLUE">
+        <server _I_D="19787ca4-9113-469c-8244-b7e27248f341" name="&lt;Redshift (virtual)&gt;" vendor="REDSHIFT" synthetic="true"/>
+        <server _I_D="e8d99c2b-134a-4754-980f-e8449c981321" name="&lt;Glue (virtual)&gt;" vendor="GLUE" synthetic="true"/>
+    </metadata>
+</tree>

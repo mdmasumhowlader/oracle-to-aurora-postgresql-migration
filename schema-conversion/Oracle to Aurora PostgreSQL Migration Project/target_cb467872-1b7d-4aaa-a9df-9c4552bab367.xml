@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tree>
+    <complex-attributes>
+        <type name="view">
+            <attr name="sql"></attr>
+        </type>
+        <type name="function">
+            <attr name="comment"></attr>
+            <attr name="sql"></attr>
+        </type>
+        <type name="trigger">
+            <attr name="sql"></attr>
+        </type>
+        <type name="procedure">
+            <attr name="comment"></attr>
+            <attr name="sql"></attr>
+        </type>
+    </complex-attributes>
+    <metadata _I_D="d2d79442-134d-47c2-bc0e-fd59de396a03" vendor="MYSQL" name="&lt;MySQL (virtual)&gt;" metaStorageUuid="cb467872-1b7d-4aaa-a9df-9c4552bab367" synthetic="true"/>
+</tree>

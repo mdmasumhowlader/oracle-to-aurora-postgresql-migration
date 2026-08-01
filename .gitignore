@@ -1,0 +1,14 @@
+# Secrets - never commit
+*.pem
+*.key
+.env
+
+# JDBC driver binaries (download separately, see README)
+*.jar
+
+# Local Claude Code / editor settings
+.claude/
+
+# OS junk
+Thumbs.db
+.DS_Store

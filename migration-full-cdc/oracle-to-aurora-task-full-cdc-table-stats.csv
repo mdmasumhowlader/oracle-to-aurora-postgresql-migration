@@ -1,0 +1,14 @@
+Index,FullLoadStartTime,FullLoadEndTime,SchemaName,TableName,TableState,Elapsed load time,Inserts,Deletes,Updates,Ddls,AppliedInserts,AppliedDeletes,AppliedUpdates,AppliedDdls,FullLoadRows,FullLoadCondtnlChkFailedRows,FullLoadErrorRows,FullLoadReloaded,ValidationPendingRecords,ValidationFailedRecords,ValidationSuspendedRecords,ValidationState,ResyncState,ResyncTimestamp,ResyncRowsAttempted,ResyncRowsSucceeded,ResyncRowsFailed,ResyncProgress,ValidationStateDetails,LastUpdateTime,TotalRows
+0,2026-08-01T12:45:53.457Z,2026-08-01T12:45:56.267Z,DEMO_HR,AUDIT_LOG,Table completed,2 s,0,0,0,0,0,0,0,0,3,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,3
+1,2026-08-01T12:46:03.129Z,2026-08-01T12:46:07.832Z,DEMO_HR,EMPLOYEES,Table completed,4 s,0,0,0,0,0,0,0,0,107,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,107
+2,2026-08-01T12:46:25.525Z,2026-08-01T12:46:34.884Z,DEMO_HR,REVIEW_HISTORY,Table completed,9 s,0,0,0,0,0,0,0,0,0,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,0
+3,2026-08-01T12:45:59.544Z,2026-08-01T12:46:03.109Z,DEMO_HR,DEPARTMENTS,Table completed,3 s,0,0,0,0,0,0,0,0,27,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,27
+4,2026-08-01T12:46:19.805Z,2026-08-01T12:46:28.015Z,DEMO_HR,PRICE_HISTORY,Table completed,8 s,0,0,0,0,0,0,0,0,0,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,0
+5,2026-08-01T12:46:07.851Z,2026-08-01T12:46:13.750Z,DEMO_HR,INVENTORY,Table completed,5 s,0,0,0,0,0,0,0,0,5,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,5
+6,2026-08-01T12:46:08.786Z,2026-08-01T12:46:14.158Z,DEMO_HR,INVENTORY_AUDIT,Table completed,5 s,0,0,0,0,0,0,0,0,0,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,0
+7,2026-08-01T12:46:19.191Z,2026-08-01T12:46:25.501Z,DEMO_HR,LOCATIONS,Table completed,6 s,0,0,0,0,0,0,0,0,23,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,23
+8,2026-08-01T12:46:28.038Z,2026-08-01T12:46:35.572Z,DEMO_HR,SALARY_HISTORY,Table completed,7 s,0,0,0,0,0,0,0,0,5,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,5
+9,2026-08-01T12:45:56.286Z,2026-08-01T12:45:59.526Z,DEMO_HR,COUNTRIES,Table completed,3 s,0,0,0,0,0,0,0,0,25,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,25
+10,2026-08-01T12:46:24.653Z,2026-08-01T12:46:31.234Z,DEMO_HR,REGIONS,Table completed,6 s,0,0,0,0,0,0,0,0,5,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,5
+11,2026-08-01T12:46:13.773Z,2026-08-01T12:46:19.169Z,DEMO_HR,JOBS,Table completed,5 s,0,0,0,0,0,0,0,0,19,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,19
+12,2026-08-01T12:46:14.179Z,2026-08-01T12:46:19.786Z,DEMO_HR,JOB_HISTORY,Table completed,5 s,0,0,0,0,0,0,0,0,10,0,0,false,0,0,0,Validated,Not enabled,ull,0,0,0,0,,2026-08-01T13:16:42.020Z,10

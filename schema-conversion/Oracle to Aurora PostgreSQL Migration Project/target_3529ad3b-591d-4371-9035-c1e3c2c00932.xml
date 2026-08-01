@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tree>
+    <complex-attributes>
+        <type name="cursor">
+            <attr name="sql"></attr>
+            <attr name="spec-sql"></attr>
+        </type>
+        <type name="view">
+            <attr name="sql"></attr>
+        </type>
+        <type name="package">
+            <attr name="body-sql"></attr>
+            <attr name="spec-sql"></attr>
+            <attr name="init-sql"></attr>
+        </type>
+        <type name="function">
+            <attr name="comment"></attr>
+            <attr name="sql"></attr>
+            <attr name="spec-sql"></attr>
+        </type>
+        <type name="trigger">
+            <attr name="sql"></attr>
+        </type>
+        <type name="procedure">
+            <attr name="comment"></attr>
+            <attr name="sql"></attr>
+            <attr name="spec-sql"></attr>
+        </type>
+    </complex-attributes>
+    <metadata _I_D="83e603bc-cf89-4aae-a38b-a43c6ff4074d" vendor="MARIA_DB" name="&lt;Maria_DB (virtual)&gt;" metaStorageUuid="3529ad3b-591d-4371-9035-c1e3c2c00932" synthetic="true"/>
+</tree>

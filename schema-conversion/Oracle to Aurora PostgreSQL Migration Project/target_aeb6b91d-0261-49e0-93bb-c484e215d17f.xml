@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tree>
+    <complex-attributes>
+        <type name="view">
+            <attr name="sql"></attr>
+        </type>
+        <type name="function">
+            <attr name="comment"></attr>
+            <attr name="sql"></attr>
+        </type>
+        <type name="trigger">
+            <attr name="sql"></attr>
+        </type>
+        <type name="procedure">
+            <attr name="comment"></attr>
+            <attr name="sql"></attr>
+        </type>
+    </complex-attributes>
+    <metadata _I_D="dbde5305-3812-4f40-aa56-704d509cbee1" vendor="AURORA_MYSQL" name="&lt;Aurora_MySQL (virtual)&gt;" metaStorageUuid="aeb6b91d-0261-49e0-93bb-c484e215d17f" synthetic="true"/>
+</tree>
