@@ -184,7 +184,10 @@ sudo systemctl restart sshd
 ps aux | grep ssh
 kill -9 <pid>
 
---- 7b. Fix: use a common user (CDB + PDB) instead of a PDB-local user ---
+--- 7b. Alternative explored: a common user (CDB + PDB) instead of a PDB-local user ---
+--- NOT what fixed it — the migration ultimately ran with the PDB-local dms_user  ---
+--- in XEPDB1 (section 5), after adding the SYSDBA / DBA_DIRECTORIES /            ---
+--- V_$TRANSPORTABLE_PLATFORM grants shown there. Kept here for reference only.   ---
 
 -- Step 1: Create a common user at CDB level (prefix required: C##)
 CREATE USER C##DMS_USER IDENTIFIED BY dms_user;
