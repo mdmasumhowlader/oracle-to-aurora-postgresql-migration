@@ -10,6 +10,30 @@ End-to-end migration of an on-premises Oracle database (Oracle XE, `demo_hr` sam
 - **Data migration**: AWS DMS ran a full load followed by ongoing CDC replication from Oracle LogMiner to Aurora.
 - **Connectivity**: An EC2 bastion host with an SSH tunnel bridged the on-premises Oracle instance and the private Aurora cluster.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph LOCAL["On-Premises / Local Machine"]
+        ORA[("Oracle XE<br/>demo_hr schema")]
+        SCT["AWS SCT<br/>(schema + code conversion)"]
+    end
+
+    subgraph AWS["AWS (VPC)"]
+        BASTION["EC2 Bastion Host"]
+        DMSREP["AWS DMS Replication Instance<br/>(Full Load + CDC)"]
+        AURORA[("Aurora PostgreSQL<br/>demo_hr schema")]
+    end
+
+    ORA -- "assess & auto-convert" --> SCT
+    SCT -- "converted DDL / PL-pgSQL<br/>psql over SSH tunnel" --> AURORA
+    ORA <-. "SSH tunnel<br/>fwd 5433 / rev 1521" .-> BASTION
+    BASTION <-. "LogMiner CDC" .-> DMSREP
+    DMSREP -- "full load + ongoing CDC" --> AURORA
+```
+
+The on-prem Oracle instance and the private Aurora cluster can't reach each other directly, so an EC2 bastion host carries the traffic both ways: a forward SSH tunnel exposes Aurora to `psql` on the local machine (for schema/code deployment), and a reverse SSH tunnel exposes the local Oracle listener to AWS DMS (for LogMiner-based CDC).
+
 ## Repository structure
 
 | Path | Description |
@@ -34,6 +58,20 @@ End-to-end migration of an on-premises Oracle database (Oracle XE, `demo_hr` sam
 5. **Connectivity** — Stand up an EC2 bastion host and open local/reverse SSH tunnels so the on-prem Oracle listener and the private Aurora endpoint can reach each other for DMS.
 6. **Migrate the data** — Run an AWS DMS replication instance with a full-load + CDC task: bulk-load existing rows, then stream ongoing changes from Oracle LogMiner into Aurora.
 7. **Validate** — Review DMS table statistics and validation state (see [`migration-full-cdc/oracle-to-aurora-task-full-cdc-table-stats.csv`](migration-full-cdc/oracle-to-aurora-task-full-cdc-table-stats.csv)) and the pre-assessment report to confirm all tables loaded and validated successfully.
+
+## Challenges & Solutions
+
+**1. AWS SCT couldn't fully automate the schema conversion**
+The [SCT assessment report](<schema-conversion/Database-migration-assessment-report/oracle-db-localhost/aurora-db-aws/Amazon Aurora (PostgreSQL compatible)_aurora-db-aws_Action_Items_Summary.csv>) flagged 13 categories of constructs it couldn't convert automatically — unsupported data types, `WITH READ ONLY` views, index-organized tables, and more. Each was fixed by hand in [`schema-conversion/2.code-for-postgresql.sql`](schema-conversion/2.code-for-postgresql.sql); see the manual-conversion breakdown in [Migration workflow](#migration-workflow) above.
+
+**2. Oracle's autonomous transactions have no PostgreSQL equivalent**
+Several PL/SQL procedures used `PRAGMA AUTONOMOUS_TRANSACTION` to commit audit-log writes independently of the calling transaction (including inside exception handlers) — PostgreSQL has no nested/independent transaction control. **Fix**: emulate it with the `dblink` extension, opening a separate connection back to the same database to commit the audit write outside the caller's transaction. Details in [`schema-conversion/3.autonomous-transaction.txt`](schema-conversion/3.autonomous-transaction.txt).
+
+**3. DMS CDC failed with `ORA-01031: insufficient privileges`**
+A PDB-local `dms_user` had all the documented LogMiner/dictionary grants, but AWS DMS's Binary Reader still couldn't read CDC data. **Root cause**: Binary Reader needs privileges granted at the container database (CDB) level, not just inside the pluggable database (PDB). **Fix**: create a common user (`C##DMS_USER`) and grant the LogMiner/`V$`-view/SYSDBA privileges at both the CDB and PDB level — see section 7 of [`commands.txt`](commands.txt).
+
+**4. Bridging an on-prem source and a private Aurora target**
+Oracle ran locally with no public endpoint, and Aurora was deployed in a private subnet — neither could reach the other directly. **Fix**: an EC2 bastion host with a forward SSH tunnel (local machine → Aurora, for schema/code deployment via `psql`) and a reverse SSH tunnel (bastion → local Oracle listener, for DMS LogMiner access), with `GatewayPorts yes` enabled in `sshd_config` so the reverse-forwarded port was reachable by DMS. See section 7a of [`commands.txt`](commands.txt).
 
 ## Prerequisites
 
