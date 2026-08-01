@@ -59,6 +59,21 @@ The on-prem Oracle instance and the private Aurora cluster can't reach each othe
 6. **Migrate the data** — Run an AWS DMS replication instance with a full-load + CDC task: bulk-load existing rows, then stream ongoing changes from Oracle LogMiner into Aurora.
 7. **Validate** — Review DMS table statistics and validation state (see [`migration-full-cdc/oracle-to-aurora-task-full-cdc-table-stats.csv`](migration-full-cdc/oracle-to-aurora-task-full-cdc-table-stats.csv)) and the pre-assessment report to confirm all tables loaded and validated successfully.
 
+## Results
+
+All 13 `demo_hr` tables completed full load and passed validation, with CDC replication running on top:
+
+![Table statistics - full load with replication](migration-full-cdc/screenshots/migration-task/table-statistics-full-load-with-replication.png)
+
+Source (Oracle) and target (Aurora PostgreSQL) endpoint connections both tested successfully from the DMS replication instance:
+
+<p>
+  <img src="migration-full-cdc/screenshots/source-endpoint/source-endpoint-connection-test-status.png" alt="Source endpoint connection test - successful" width="49%">
+  <img src="migration-full-cdc/screenshots/target-endpoint/target-endpoint-connection-test-status.png" alt="Target endpoint connection test - successful" width="49%">
+</p>
+
+More screenshots (replication instance, endpoint settings, table mappings, premigration assessments) are in [`migration-full-cdc/screenshots/`](migration-full-cdc/screenshots).
+
 ## Challenges & Solutions
 
 **1. AWS SCT couldn't fully automate the schema conversion**
