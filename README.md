@@ -74,6 +74,24 @@ Source (Oracle) and target (Aurora PostgreSQL) endpoint connections both tested 
 
 More screenshots (replication instance, endpoint settings, table mappings, premigration assessments) are in [`migration-full-cdc/screenshots/`](migration-full-cdc/screenshots).
 
+Independent row counts (via [`validate-row-counts-oracle.sql`](migration-full-cdc/validate-row-counts-oracle.sql) / [`validate-row-counts-aurora.sql`](migration-full-cdc/validate-row-counts-aurora.sql), run directly against each database rather than relying on DMS's own statistics) confirm an exact match:
+
+| Table | Oracle | Aurora |
+|---|---|---|
+| employees | 107 | 107 |
+| departments | 27 | 27 |
+| countries | 25 | 25 |
+| locations | 23 | 23 |
+| jobs | 19 | 19 |
+| job_history | 10 | 10 |
+| audit_log | 3 | 3 |
+| inventory | 5 | 5 |
+| regions | 5 | 5 |
+| salary_history | 5 | 5 |
+| inventory_audit | 0 | 0 |
+| price_history | 0 | 0 |
+| review_history | 0 | 0 |
+
 ## Challenges & Solutions
 
 **1. AWS SCT couldn't fully automate the schema conversion**
