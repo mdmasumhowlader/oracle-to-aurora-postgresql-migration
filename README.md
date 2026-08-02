@@ -40,7 +40,7 @@ The on-prem Oracle instance and the private Aurora cluster can't reach each othe
 |---|---|
 | [`oracle-schema-script/`](oracle-schema-script) | Original Oracle DDL for the `demo_hr` schema — tables, seed data, packages, procedures, triggers, views. |
 | [`schema-conversion/`](schema-conversion) | AWS SCT project files, the generated PostgreSQL conversion scripts, the pre-migration assessment report, [SCT walkthrough + object-by-object conversion results](<schema-conversion/Screenshots - Oracle (On-premises) to Aurora (PostgreSQL).pdf>), and notes on autonomous transaction handling (Oracle → PostgreSQL has no native equivalent, worked around via `dblink`). |
-| [`migration-full-cdc/`](migration-full-cdc) | AWS DMS full-load + CDC task artifacts: pre-assessment report, table statistics, and console screenshots (replication instance, source/target endpoints, migration task). |
+| [`migration-full-cdc/`](migration-full-cdc) | AWS DMS full-load + CDC task artifacts: pre-assessment report, table statistics, console screenshots (replication instance, source/target endpoints, migration task), and row-count validation queries for [Oracle](migration-full-cdc/validate-row-counts-oracle.sql) vs [Aurora](migration-full-cdc/validate-row-counts-aurora.sql). |
 | [`commands.txt`](commands.txt) | Runbook of every command executed during the migration: SSH tunnel setup, schema/code deployment via `psql`, Oracle `ARCHIVELOG`/supplemental logging setup for CDC, DMS user privilege grants, and troubleshooting steps for DMS Binary Reader/LogMiner permission errors. |
 
 ## Migration workflow
@@ -57,7 +57,7 @@ The on-prem Oracle instance and the private Aurora cluster can't reach each othe
 4. **Deploy to Aurora** — Apply the converted schema and code (`schema-conversion/1.schema-for-postgresql.sql`, `2.code-for-postgresql.sql`) via `psql` over an SSH tunnel into the private Aurora cluster, and enable the `dblink` extension used by the autonomous-transaction workaround above.
 5. **Connectivity** — Stand up an EC2 bastion host and open local/reverse SSH tunnels so the on-prem Oracle listener and the private Aurora endpoint can reach each other for DMS.
 6. **Migrate the data** — Run an AWS DMS replication instance with a full-load + CDC task: bulk-load existing rows, then stream ongoing changes from Oracle LogMiner into Aurora.
-7. **Validate** — Review DMS table statistics and validation state (see [`migration-full-cdc/oracle-to-aurora-task-full-cdc-table-stats.csv`](migration-full-cdc/oracle-to-aurora-task-full-cdc-table-stats.csv)) and the pre-assessment report to confirm all tables loaded and validated successfully.
+7. **Validate** — Review DMS table statistics and validation state (see [`migration-full-cdc/oracle-to-aurora-task-full-cdc-table-stats.csv`](migration-full-cdc/oracle-to-aurora-task-full-cdc-table-stats.csv)) and the pre-assessment report to confirm all tables loaded and validated successfully. Independently confirm row counts match with [`validate-row-counts-oracle.sql`](migration-full-cdc/validate-row-counts-oracle.sql) and [`validate-row-counts-aurora.sql`](migration-full-cdc/validate-row-counts-aurora.sql).
 
 ## Results
 
